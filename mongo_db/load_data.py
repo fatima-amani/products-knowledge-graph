@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 import pandas as pd
 import json
 import os
+from mongo_db import mongoimport
 
 load_dotenv()
 
@@ -20,19 +21,6 @@ def clean_db():
     except Exception as e:
         print(f"Error Cleaning MongoDB: {e}")
 
-
-def mongoimport(collection_name, payload):
-    """ Imports a csv file at path csv_name to a mongo colection
-    returns: count of the documants in the new collection
-    """
-    try:
-        db = get_mongo_db()
-        collection = db[collection_name]
-        collection.delete_many({})
-        collection.insert_many(payload)
-        print(f"Successfully Inserted {collection.count_documents({})} Documents to {collection_name}")
-    except Exception as e:
-        print(f"Error Inserting Documents to {collection_name}: {e}")
 
 def load_products():
     data = pd.read_csv("data/products.csv")
@@ -57,5 +45,3 @@ def load_mongo_data():
     clean_db()
     load_products()
     load_reviews()
-
-    
