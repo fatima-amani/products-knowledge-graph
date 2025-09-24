@@ -6,11 +6,11 @@ from llm_insights.insights import generate_insights
 
 
 if __name__ == "__main__":
-    load_graph_data()
-    close_driver()
+    # load_graph_data()
+    # close_driver()
 
 
-    load_mongo_data()
+    # load_mongo_data()
     generate_insights()
 
     close_mongo_client()

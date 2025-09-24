@@ -1,5 +1,6 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
 from enum import Enum
+from typing import List, Optional
 
 class Sentiment(Enum):
     VERY_NEGATIVE = "very_negative"
@@ -23,22 +24,18 @@ class Sentiment(Enum):
     Examples: 'best purchase ever', 'amazing longevity', 'bought multiple times'"""
 
 class ReviewInsight(BaseModel):
-    gifting_mentions: bool = Field(description="Does the review Suggest it is a good gifting option")
-    repeat_purchase: bool = Field(description="Does the review sugest repeat purchase")
-    value_for_money: str = Field(description="Does the review suggest value for money")
-    sentiment: Sentiment = Field(..., description="Sentiment of the review, derived from text analysis")
-
-# insights: {
-#     overall: text
-#     why_its_relevant: text
-#     suitable_for: [] 	  // eg: evening, summer 
-#     reasons_to_buy: [] 
-#     reasons_to_skip: []
-#   }
+    gifting_mentions: bool = Field(description="Does the review suggest it is a good gifting option?")
+    repeat_purchase: bool = Field(description="Does the review suggest repeat purchase?")
+    value_for_money: int = Field(description="Reviewer’s perception of value for money on a scale of 1–5")
+    sentiment: Sentiment = Field(..., description="Overall sentiment of the review")
 
 class ProductInsight(BaseModel):
     summary: str = Field(description="Overall summary of reviews")
-    why_its_relevant: str = Field(description="Why product is relevant according to reveiws (leave empty if not available)")
-    suitable_for: list[str] = Field(description="where the product is Suitable (leave empty if not available)")
-    reasons_to_buy: list[str] = Field(description="reasons to buy (leave empty if not available)")
-    reasons_to_skip: list[str] = Field(description="reasons to buy (leave empty if not available)")
+    why_its_relevant: Optional[str] = Field(
+        description="Why the product matters or stands out (leave empty if not available)"
+    )
+    suitable_for: List[str] = Field(
+        description="Situations or contexts where the product is suitable (leave empty if not available)"
+    )
+    reasons_to_buy: List[str] = Field(description="Key reasons to buy (leave empty if not available)")
+    reasons_to_skip: List[str] = Field(description="Key reasons to skip (leave empty if not available)")

@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 import pandas as pd
 import json
 import os
-from mongo_db import mongoimport
+from mongo_db.crud import mongoimport
 
 load_dotenv()
 

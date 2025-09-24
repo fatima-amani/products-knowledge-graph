@@ -4,8 +4,8 @@ Given a review, extract these insights in JSON matching the ReviewInsight model:
 
 - gifting_mentions: true/false
 - repeat_purchase: true/false
-- value_for_money: string (low, medium, high)
-- sentiment: one of [very_negative, negative, neutral, positive, very_positive]
+- value_for_money: integer (1–5)
+- sentiment: one of [positive, neutral, negative]
 
 Review: 
 {data}

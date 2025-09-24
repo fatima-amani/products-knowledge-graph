@@ -31,12 +31,11 @@ def update_review(id, insight):
     try:
         db = get_mongo_db()
         collection = db["reviews"]
-        data = collection.find_one_and_update(
+        collection.find_one_and_update(
             {"_id": id},            
-            {"$set": {"insights": insight}},      
+            {"$set": {"insight": insight}},      
             return_document=True    
         )
-        print(data)
     except Exception as e:
         print(f"Error updating document in reviews collection: {e}")
 
@@ -53,10 +52,14 @@ def get_review_by_product(product_id):
     try:
         db = get_mongo_db()
         collection = db["reviews"]
-        data = collection.find({"product_id":product_id})
-        return data
+        data = collection.find(
+            {"product_id": product_id},
+            {"_id": 0, "review_rating": 1, "review_title": 1, "review_text": 1, "insight": 1}
+        )
+        return list(data)  
     except Exception as e:
         print(f"Error fetching reviews for {product_id}: {e}")
+        return []
 
 def update_product(id, insight):
     try:
@@ -64,7 +67,7 @@ def update_product(id, insight):
         collection = db["products"]
         data = collection.find_one_and_update(
             {"_id": id},            
-            {"$set": {"insights": insight}},      
+            {"$set": {"insight": insight}},      
             return_document=True    
         )
         print(data)
