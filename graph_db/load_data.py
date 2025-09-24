@@ -1,19 +1,24 @@
 from graph_db.query import *
 from graph_db.db import *
+from graph_db.utils import load_and_clean_products
 
 def delete_data():
     try:   
         with get_session() as session:
             session.run(clean_db_query)
-        print("Successfully Cleaned Database")
+        print("Successfully Cleaned Neo4J Database")
     except Exception as e:
         print(f"Error Deleting data: {e}")
 
 def add_product_node():
     try:   
+        csv_url = "https://raw.githubusercontent.com/fatima-amani/product-data/main/products.csv"
+        df = load_and_clean_products(csv_url)
         with get_session() as session:
-            session.run(add_product_node_query)
-        print("Successfully added Products")
+            for _, row in df.iterrows():
+                props = row.drop("product_id").dropna().to_dict()
+                session.run(add_product_node_query, product_id=row["product_id"], props=props)
+        print("Successfully added products to Neo4J")
     except Exception as e:
         print(f"Error importing Products: {e}")
 
@@ -21,7 +26,7 @@ def add_brand_node():
     try:   
         with get_session() as session:
             session.run(add_brand_node_with_relationship_query)
-        print("Successfully added Brands")
+        print("Successfully added Brands to Neo4J")
     except Exception as e:
         print(f"Error Adding Brands: {e}")
 
@@ -29,7 +34,7 @@ def add_subcategory():
     try:   
         with get_session() as session:
             session.run(add_subcategory_with_relationship_query)
-        print("Successfully added sub categories")
+        print("Successfully added sub categories to Neo4J")
     except Exception as e:
         print(f"Error Adding Sub categories: {e}")
 
@@ -37,7 +42,7 @@ def add_category():
     try:   
         with get_session() as session:
             session.run(add_category_with_relationship_query)
-        print("Successfully added Category")
+        print("Successfully added Category to Neo4J")
 
     except Exception as e:
         print(f"Error Adding Categories: {e}")
@@ -48,6 +53,3 @@ def load_graph_data():
     add_brand_node()
     add_subcategory()
     add_category()
-
-if __name__=="__main__":
-    load_graph_data()
