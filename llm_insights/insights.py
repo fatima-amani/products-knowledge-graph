@@ -11,18 +11,22 @@ def generate_review_insights():
 
     counter = 0
     for i,review in enumerate(reviews):
-        if i%2 != 0:
-            continue
-        if review.get("insight") is not None:
-            print(f"Skipping {i+1} review since it has insights")
-            continue
-        insight = run_llm(review_insight_prompt,{ "data": review}, ReviewInsight)
-        update_review(review["_id"],insight)
-        print(f"Extracted insight for review {i+1}")
+        try:
+            if i%2 == 0:
+                continue
+            if review.get("insight") is not None:
+                print(f"Skipping {i+1} review since it has insights")
+                continue
+            insight = run_llm(review_insight_prompt,{ "data": review}, ReviewInsight)
+            update_review(review["_id"],insight)
+            print(f"Extracted insight for review {i+1}")
         
-        if counter % 5 == 0:
-            # break
-            time.sleep(20)
+            if counter % 5 == 0:
+                # break
+                time.sleep(20)
+        except Exception as e:
+            print(f"Skipping {i+1} review because of error !!!!!!!")
+            continue
 
 def generate_product_insights():
     products = get_products()
@@ -50,6 +54,7 @@ def generate_product_insights():
 
         if counter % 5 == 0:
             time.sleep(20)
+        break
         
 
 def generate_insights():

@@ -1,39 +1,46 @@
 from collections import Counter
-from typing import List, Dict, Any, Optional
+from enum import Enum
+from typing import List, Dict, Any
 
-def aggregate_review_insights(reviews: List[Dict[str, Any]]) -> dict:
+def aggregate_review_insights(reviews: List[Dict[str, Any]]) -> Dict[str, Any]:
     if not reviews:
         return {
-            "gifting": 0,
-            "repeat_purchase": 0.0,
-            "sentiment": "Mixed"
+            "gifting_count": 0,
+            "repeat_count": 0,
+            "value_for_money": {"positive": 0, "negative": 0},
+            "sentiment": {"positive": 0, "negative": 0},
+            "appearance": {"positive": 0, "negative": 0},
+            "fragrance": {"positive": 0, "negative": 0},
         }
 
-    total_reviews = len(reviews)
-
-    # 1. Gifting count (default False if missing)
+    # Count gifting and repeat purchase
     gifting_count = sum(1 for r in reviews if r.get("gifting_mentions", False))
-
-    # 2. Repeat purchase percentage (default False if missing)
     repeat_count = sum(1 for r in reviews if r.get("repeat_purchase", False))
 
-    # 3. Sentiment aggregation (default "neutral" if missing)
-    sentiments = [r.get("sentiment", "neutral") for r in reviews]
-    sentiment_counter = Counter(sentiments)
-
-    if sentiment_counter:
-        most_common, _ = sentiment_counter.most_common(1)[0]
-        if most_common in ["very_positive", "positive"]:
-            overall_sentiment = "Mostly positive"
-        elif most_common in ["very_negative", "negative"]:
-            overall_sentiment = "Mostly negative"
-        else:
-            overall_sentiment = "Mixed"
-    else:
-        overall_sentiment = None
+    # Helper to count positive/negative for a field
+    def count_pos_neg(field: str) -> Dict[str, int]:
+        c = Counter(r.get(field, "neutral") for r in reviews)
+        return {
+            "positive": c.get("positive", 0),
+            "negative": c.get("negative", 0)
+        }
 
     return {
-        "gifting": gifting_count,
-        "repeat_purchase": repeat_count,
-        "sentiment": overall_sentiment
+        "gifting_count": gifting_count,
+        "repeat_count": repeat_count,
+        "value_for_money": count_pos_neg("value_for_money"),
+        "sentiment": count_pos_neg("sentiment"),
+        "appearance": count_pos_neg("appearance"),
+        "fragrance": count_pos_neg("fragrance"),
     }
+
+# Recursively convert Enums to strings
+def serialize(obj):
+    if isinstance(obj, Enum):
+            return obj.value
+    elif isinstance(obj, dict):
+            return {k: serialize(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+            return [serialize(v) for v in obj]
+    else:
+            return obj

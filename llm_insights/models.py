@@ -2,32 +2,50 @@ from pydantic import BaseModel, Field
 from enum import Enum
 from typing import List, Optional
 
-class Sentiment(Enum):
-    VERY_NEGATIVE = "very_negative"
-    """The reviewer had a highly negative experience.
-    Examples: 'caused breakouts', 'terrible texture', 'completely disappointed'"""
+from enum import Enum
+from pydantic import BaseModel, Field
 
+class SentimentRating(Enum):
     NEGATIVE = "negative"
-    """The reviewer disliked the product or found it below expectations.
-    Examples: 'not long-lasting', 'fragrance too strong', 'underwhelming results'"""
-
     NEUTRAL = "neutral"
-    """The reviewer had an average experience, neither strongly positive nor negative.
-    Examples: 'okay for daily use', 'nothing special', 'works as expected'"""
-
     POSITIVE = "positive"
-    """The reviewer liked the product and found it beneficial.
-    Examples: 'good for sensitive skin', 'pleasant fragrance', 'satisfying results'"""
 
-    VERY_POSITIVE = "very_positive"
-    """The reviewer loved the product and highly recommends it.
-    Examples: 'best purchase ever', 'amazing longevity', 'bought multiple times'"""
+    # Field-specific examples/descriptions
+    _field_examples = {
+        "NEGATIVE": {
+            "sentiment": "The reviewer disliked the product. Examples: 'not long-lasting', 'fragrance too strong', 'underwhelming results'",
+            "appearance": "The product appearance was disappointing. Examples: 'looks cheap', 'packaging damaged', 'color not as expected'",
+            "fragrance": "The fragrance was unpleasant. Examples: 'too strong', 'offensive smell', 'lingering bad odor'",
+            "value_for_money": "The product is overpriced or not worth the cost. Examples: 'too expensive', 'not worth the price', 'overpriced for quality'"
+        },
+        "NEUTRAL": {
+            "sentiment": "The reviewer had an average experience. Examples: 'okay for daily use', 'nothing special', 'works as expected'. If nothing is specifically mentioned, consider it neutral.",
+            "appearance": "The product appearance is acceptable. Examples: 'fine packaging', 'color as expected', 'standard design'. If nothing is mentioned about appearance, consider it neutral.",
+            "fragrance": "The fragrance was neither good nor bad. Examples: 'mild', 'neutral scent', 'acceptable smell'. If fragrance is not mentioned, consider it neutral.",
+            "value_for_money": "The product is reasonably priced. Examples: 'fair price', 'average value', 'acceptable cost'. If nothing is mentioned about price, consider it neutral."
+        },
+        "POSITIVE": {
+            "sentiment": "The reviewer liked the product and found it beneficial. Examples: 'good for sensitive skin', 'pleasant fragrance', 'satisfying results'",
+            "appearance": "The product appearance was pleasing. Examples: 'premium look', 'nice packaging', 'color matches expectations'",
+            "fragrance": "The fragrance was pleasant. Examples: 'pleasant scent', 'not overpowering', 'nice lingering aroma'",
+            "value_for_money": "The product is excellent value for money. Examples: 'great value', 'worth every penny', 'good quality for the price'"
+        }
+    }
 
+    def description_for_field(self, field_name: str) -> str:
+        """Return a field-specific description/example for this enum member."""
+        return self._field_examples[self.name].get(field_name, "")
+
+
+# Pydantic model using the common enum
 class ReviewInsight(BaseModel):
     gifting_mentions: bool = Field(description="Does the review suggest it is a good gifting option?")
     repeat_purchase: bool = Field(description="Does the review suggest repeat purchase?")
-    value_for_money: int = Field(description="Reviewer’s perception of value for money on a scale of 1–5")
-    sentiment: Sentiment = Field(..., description="Overall sentiment of the review")
+    sentiment: SentimentRating = Field(..., description="Overall sentiment of the review")
+    appearance: SentimentRating = Field(..., description="Reviewer’s perception of the product's appearance")
+    fragrance: SentimentRating = Field(..., description="Reviewer’s perception of the fragrance")
+    value_for_money: SentimentRating = Field(..., description="Reviewer’s perception of value for money")
+
 
 class ProductInsight(BaseModel):
     summary: str = Field(
