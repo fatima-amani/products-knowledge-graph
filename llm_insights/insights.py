@@ -11,6 +11,8 @@ def generate_review_insights():
 
     counter = 0
     for i,review in enumerate(reviews):
+        if i%2 != 0:
+            continue
         if review.get("insight") is not None:
             print(f"Skipping {i+1} review since it has insights")
             continue
@@ -32,6 +34,13 @@ def generate_product_insights():
         #     continue
         reviews = get_review_by_product(product["product_id"])
         reviews = list(reviews)
+        if not reviews or len(reviews) == 0:
+            continue
+
+        if not all("insight" in review for review in reviews):
+            print(f"Skipping {i+1} Product since review is not processed")
+            continue
+
         llm_insight = run_llm(product_insight_prompt,{ "data": reviews}, ProductInsight)
         aggregated_insights = aggregate_review_insights(reviews)
         insight = {**llm_insight, **aggregated_insights}
@@ -39,8 +48,7 @@ def generate_product_insights():
         update_product(product["_id"],insight)
         print(f"Extracted insight for Product {i+1}")
 
-        if counter % 4 == 0:
-            break
+        if counter % 5 == 0:
             time.sleep(20)
         
 

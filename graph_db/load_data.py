@@ -3,53 +3,62 @@ from graph_db.db import *
 from graph_db.utils import load_and_clean_products
 
 def delete_data():
-    try:   
+    try:
         with get_session() as session:
-            session.run(clean_db_query)
+            session.execute_write(lambda tx: tx.run(clean_db_query))
         print("Successfully Cleaned Neo4J Database")
     except Exception as e:
         print(f"Error Deleting data: {e}")
 
+
 def add_product_node():
-    try:   
+    try:
         csv_url = "https://raw.githubusercontent.com/fatima-amani/product-data/main/products.csv"
         df = load_and_clean_products(csv_url)
-        with get_session() as session:
+
+        def insert_products(tx, df):
             for _, row in df.iterrows():
-                props = row.drop("product_id").dropna().to_dict()
-                session.run(add_product_node_query, product_id=row["product_id"], props=props)
+                props = row.to_dict()
+                tx.run(add_product_node_query, product_id=row["product_id"], props=props)
+
+        with get_session() as session:
+            session.execute_write(insert_products, df)
+
         print("Successfully added products to Neo4J")
     except Exception as e:
         print(f"Error importing Products: {e}")
 
+
 def add_brand_node():
-    try:   
+    try:
         with get_session() as session:
-            session.run(add_brand_node_with_relationship_query)
+            session.execute_write(lambda tx: tx.run(add_brand_node_with_relationship_query))
         print("Successfully added Brands to Neo4J")
     except Exception as e:
         print(f"Error Adding Brands: {e}")
 
+
 def add_subcategory():
-    try:   
+    try:
         with get_session() as session:
-            session.run(add_subcategory_with_relationship_query)
+            session.execute_write(lambda tx: tx.run(add_subcategory_with_relationship_query))
         print("Successfully added sub categories to Neo4J")
     except Exception as e:
         print(f"Error Adding Sub categories: {e}")
 
-def add_category():
-    try:   
-        with get_session() as session:
-            session.run(add_category_with_relationship_query)
-        print("Successfully added Category to Neo4J")
 
+def add_category():
+    try:
+        with get_session() as session:
+            session.execute_write(lambda tx: tx.run(add_category_with_relationship_query))
+        print("Successfully added Category to Neo4J")
     except Exception as e:
         print(f"Error Adding Categories: {e}")
 
+
 def load_graph_data():
-    delete_data()
-    add_product_node()
+    # delete_data()
+    # add_product_node()
     add_brand_node()
     add_subcategory()
     add_category()

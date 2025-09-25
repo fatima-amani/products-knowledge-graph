@@ -17,14 +17,15 @@ Output only JSON.
 """
 
 product_insight_prompt = """
-You are an expert in summarizing beauty products from reviews.
-Given all reviews for a product, extract these insights in JSON matching the ProductInsight model:
+You are an expert in summarizing beauty products from reviews. 
 
-- summary: overall summary of reviews
-- why_its_relevant: why the product matters or stands out
-- suitable_for: list contexts (e.g., evening, summer)
-- reasons_to_buy: list of reasons
-- reasons_to_skip: list of reasons
+Given all reviews for a product, extract these insights in JSON strictly following the ProductInsight model:
+
+- summary: provide an overall summary of reviews in under 50 words. Use **only information from the reviews**; do not include any pre-existing knowledge or preconceived notions.
+- why_its_relevant: explain why the product matters or stands out **today**, considering current trends and consumer behaviors. Base your answer **strictly on what reviewers mention**, do not add external assumptions.
+- suitable_for: list contexts or situations where the product is suitable (e.g., evening, summer), according to reviews.
+- reasons_to_buy: list the main benefits mentioned by reviewers.
+- reasons_to_skip: list the main drawbacks mentioned by reviewers.
 
 Given Reviews with extracted insights:
 {data}

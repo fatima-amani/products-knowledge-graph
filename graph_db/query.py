@@ -10,14 +10,14 @@ SET p += $props
 add_brand_node_with_relationship_query = """
 LOAD CSV WITH HEADERS FROM "https://raw.githubusercontent.com/fatima-amani/product-data/main/product_brand.csv" AS row
 MERGE (b:Brand {brand: row.brand})          
-MERGE (p:Product {product_id: row.product_id}) 
+MERGE (p:Product {product_id: toInteger(row.product_id)}) 
 MERGE (b)-[:SELLS]->(p)
 """
 
 add_subcategory_with_relationship_query = """
 LOAD CSV WITH HEADERS FROM "https://raw.githubusercontent.com/fatima-amani/product-data/main/product_sub_category.csv" AS row
 MERGE (s:SubCategory {name: row.sub_category})          
-MERGE (p:Product {product_id: row.product_id}) 
+MERGE (p:Product {product_id: toInteger(row.product_id)}) 
 MERGE (s)-[:CONTAINS]->(p)
 """
 

@@ -16,7 +16,6 @@ def aggregate_review_insights(reviews: List[Dict[str, Any]]) -> dict:
 
     # 2. Repeat purchase percentage (default False if missing)
     repeat_count = sum(1 for r in reviews if r.get("repeat_purchase", False))
-    repeat_percentage = round((repeat_count / total_reviews) * 100, 2)
 
     # 3. Sentiment aggregation (default "neutral" if missing)
     sentiments = [r.get("sentiment", "neutral") for r in reviews]
@@ -35,6 +34,6 @@ def aggregate_review_insights(reviews: List[Dict[str, Any]]) -> dict:
 
     return {
         "gifting": gifting_count,
-        "repeat_purchase": repeat_percentage,
+        "repeat_purchase": repeat_count,
         "sentiment": overall_sentiment
     }

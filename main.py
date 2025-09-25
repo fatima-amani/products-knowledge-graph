@@ -4,16 +4,13 @@ from mongo_db.db import close_mongo_client
 from graph_db.db import close_driver
 from llm_insights.insights import generate_insights
 
-
 if __name__ == "__main__":
-    # load_graph_data()
-    # close_driver()
+    load_graph_data()
+    close_driver()
 
 
     # load_mongo_data()
-    generate_insights()
+    # generate_insights()
 
-    close_mongo_client()
-
-
+    # close_mongo_client()
     
