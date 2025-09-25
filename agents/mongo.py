@@ -78,6 +78,17 @@ def run_query(model: MongoQueryModel):
 
 
 def mongo_pipeline(user_query):
+    """
+    Query MongoDB with natural language. Returns raw JSON results.
+    
+    Args:
+        user_query: Question about products, reviews, users, etc.
+    
+    Returns:
+        Raw JSON data from MongoDB query.
+    
+    Example: "find reviews for product 2" -> [{"review": "Great product", "rating": 5}]
+    """
     query = generate_mongo_query(user_query)
     is_valid = validate_mongo_query(query)
     if(is_valid):
