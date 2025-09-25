@@ -4,7 +4,8 @@ import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 from agents.utils import *
-
+from agents.models import *
+from agents.prompts import *
 
 load_dotenv()
 
@@ -17,7 +18,6 @@ db = agent_toolkit.database.MongoDBDatabase(
 
 llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
 schema_tool = agent_toolkit.toolkit.InfoMongoDBDatabaseTool(db=db)
-query_tool = agent_toolkit.toolkit.QueryMongoDBDatabaseTool(db=db)
 
 def get_schema():
     db = get_mongo_db()
@@ -35,7 +35,7 @@ def generate_mongo_query(user_query):
     result = run_llm(
         llm=llm,
         pydantic_model=MongoQueryModel,
-        system_msg=get_system_prompt(schema_text),
+        system_msg=generate_mongo_query_prompt(schema_text),
         human_msg=user_query,
     )
     
@@ -43,18 +43,18 @@ def generate_mongo_query(user_query):
     print(f" Generated query: {result} \n\n")
     return result
 
-# def validate_mongo_query(query):
-#     schema_text = get_schema()
+def validate_mongo_query(query):
+    schema_text = get_schema()
 
-#     result = run_llm(
-#         llm=llm,
-#         pydantic_model=QueryValidationResult,
-#         system_msg=get_query_checker_prompt(schema_text),
-#         human_msg=f"Validate this: {query}"        
-#     )
+    result = run_llm(
+        llm=llm,
+        pydantic_model=QueryValidationResult,
+        system_msg=get_query_checker_prompt(schema_text),
+        human_msg=f"Validate this: {query}"        
+    )
 
-#     print(result)
-#     return result
+    print(result)
+    return result.is_valid
 
 def run_query(model: MongoQueryModel):
     db = get_mongo_db()
@@ -77,14 +77,12 @@ def run_query(model: MongoQueryModel):
         raise ValueError(f"Unsupported operation: {model.operation}")
 
 
+def mongo_pipeline(user_query):
+    query = generate_mongo_query(user_query)
+    is_valid = validate_mongo_query(query)
+    if(is_valid):
+        return run_query(query)
+    
+    return "Some error with mongo"
 
-query = generate_mongo_query("fetch all reviews for product id 2")
-print(run_query(query))
-# result = validate_mongo_query(query)
-
-# if(result.get('isValid', False)) {
-#     query_tool.
-# }
-
-# print(query_tool._run("db.products.find({ product_id: 1 })"))
-
+print(mongo_pipeline("find good reviews of product id 2"))
