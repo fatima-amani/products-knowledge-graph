@@ -2,10 +2,11 @@ from langchain.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.output_parsers import PydanticOutputParser
 from llm_insights.utils import serialize
+from constants import LLM_MODEL
 
 
 def get_llm():
-    return ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
+    return ChatGoogleGenerativeAI(model=LLM_MODEL)
 
 def run_llm(prompt_text, data, pydantic_model):
     parser = PydanticOutputParser(pydantic_object=pydantic_model)

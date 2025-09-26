@@ -2,6 +2,7 @@ from langchain_neo4j import GraphCypherQAChain, Neo4jGraph
 from langchain_google_genai import ChatGoogleGenerativeAI
 import os
 from dotenv import load_dotenv
+from constants import AGENT_LLM_MODEL
 
 load_dotenv()
 
@@ -36,7 +37,7 @@ def get_graph_schema():
     graph.refresh_schema()
     return graph.schema
 
-def graph_pipeline(user_query):
+def graph_pipeline(user_query: str) -> dict:
     """
     Query product graph database using natural language. Returns raw JSON data.
     
@@ -52,7 +53,7 @@ def graph_pipeline(user_query):
     Example: graph_pipeline('Show luxury brands') -> [{'brand': 'Prada'}, ...]
     """
     chain = GraphCypherQAChain.from_llm(
-        ChatGoogleGenerativeAI(model="gemini-2.5-flash"), 
+        ChatGoogleGenerativeAI(model=AGENT_LLM_MODEL), 
         graph=graph,
         verbose=True,
         allow_dangerous_requests=True,
@@ -61,6 +62,6 @@ def graph_pipeline(user_query):
     )
     
     response = chain.invoke({"query": user_query})
-    return response.get("result")
+    return response
 
-print(graph_pipeline("Name some brands sold "))
+# print(graph_pipeline("Name some brands sold "))

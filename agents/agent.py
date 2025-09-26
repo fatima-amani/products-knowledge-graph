@@ -1,14 +1,15 @@
 from agents.graph import graph_pipeline, get_graph_schema
 from agents.mongo import mongo_pipeline, get_schema
 from google.adk.agents import Agent
-from prompts import get_agent_instruction
+from agents.prompts import get_agent_instruction
+from constants import AGENT_LLM_MODEL
 
 graph_schema = get_graph_schema()
 mongo_schema = get_schema()
 
-agent = Agent(
+root_agent = Agent(
     name="product_recommender_agent",
-    model="gemini-2.0-flash",
+    model=AGENT_LLM_MODEL,
     description=(
         "Agent to recommend products based on user queries. Has access to graph DB and MongoDB querying tools."
     ),

@@ -96,8 +96,9 @@ def get_agent_instruction(graph_schema, mongo_schema) -> str:
         {mongo_schema}
 
         STRATEGY GUIDE:
-        • Use graph_pipeline for: Finding products by brand, category, subcategory, or similar products
+        • Use graph_pipeline for: Finding products by brand, category, subcategory, or similar products, getting features and attributes
         • Use mongo_pipeline for: Reading customer reviews, checking ratings, viewing product images, getting purchase links
+        • Details about products can be found at node attribute in graph and url and shades can be fetched from mongo db.
 
         BEAUTY-SPECIFIC QUERY EXAMPLES:
         • "Find moisturizers for dry skin" -> Graph for category, MongoDB for reviews mentioning dry skin

@@ -6,6 +6,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from agents.utils import *
 from agents.models import *
 from agents.prompts import *
+from constants import AGENT_LLM_MODEL
 
 load_dotenv()
 
@@ -16,7 +17,7 @@ db = agent_toolkit.database.MongoDBDatabase(
     database=database
 )
 
-llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash-lite")
+llm = ChatGoogleGenerativeAI(model=AGENT_LLM_MODEL)
 schema_tool = agent_toolkit.toolkit.InfoMongoDBDatabaseTool(db=db)
 
 def get_schema():
@@ -68,16 +69,17 @@ def run_query(model: MongoQueryModel):
             cursor = cursor.skip(model.skip)
         if model.limit:
             cursor = cursor.limit(model.limit)
-        return list(cursor)
+        return [serialize(d) for d in cursor]
 
     elif model.operation == "aggregate":
-        return list(col.aggregate(model.pipeline or []))
+        return [serialize(d) for d in col.aggregate(model.pipeline or [])]
+
 
     else:
         raise ValueError(f"Unsupported operation: {model.operation}")
 
 
-def mongo_pipeline(user_query):
+def mongo_pipeline(user_query: str)-> List:
     """
     Query MongoDB with natural language. Returns raw JSON results.
     
@@ -96,4 +98,4 @@ def mongo_pipeline(user_query):
     
     return "Some error with mongo"
 
-print(mongo_pipeline("find good reviews of product id 2"))
+# print(mongo_pipeline("find good reviews of product id 2"))

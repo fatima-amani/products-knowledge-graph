@@ -12,7 +12,7 @@ def generate_review_insights():
     counter = 0
     for i,review in enumerate(reviews):
         try:
-            if i%2 == 0:
+            if i%2 != 0:
                 continue
             if review.get("insight") is not None:
                 print(f"Skipping {i+1} review since it has insights")
