@@ -12,7 +12,7 @@ def generate_review_insights():
     counter = 0
     for i,review in enumerate(reviews):
         try:
-            if i%2 != 0:
+            if i%2 == 0:
                 continue
             if review.get("insight") is not None:
                 print(f"Skipping {i+1} review since it has insights")
@@ -54,7 +54,6 @@ def generate_product_insights():
 
         if counter % 5 == 0:
             time.sleep(20)
-        break
         
 
 def generate_insights():

@@ -33,7 +33,7 @@ def load_products():
     mongoimport("products",payload)
 
 def load_reviews():
-    data = pd.read_csv("data/reviews.csv")
+    data = pd.read_csv("data/unique.csv")
     payload = json.loads(data.to_json(orient='records'))
 
     if flexible_schema:
@@ -42,6 +42,6 @@ def load_reviews():
     mongoimport("reviews",payload)
 
 def load_mongo_data():
-    clean_db()
-    load_products()
+    # clean_db()
+    # load_products()
     load_reviews()

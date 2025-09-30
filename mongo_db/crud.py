@@ -12,9 +12,8 @@ def mongoimport(collection_name, payload):
     try:
         db = get_mongo_db()
         collection = db[collection_name]
-        collection.delete_many({})
         collection.insert_many(payload)
-        print(f"Successfully Inserted {collection.count_documents({})} Documents to {collection_name}")
+        print(f"Successfully Inserted Documents to {collection_name}")
     except Exception as e:
         print(f"Error Inserting Documents to {collection_name}: {e}")
 
@@ -23,6 +22,10 @@ def get_review():
         db = get_mongo_db()
         collection = db["reviews"]
         data = collection.find({})
+        # data = collection.find({"insight": {"$exists": False}})
+        # data = collection.find({"insight": {"$eq": None}})
+
+        # print(f"Found missing insight in reviews: {len(list(data))}")
         return data
     except Exception as e:
         print(f"Error fetching all reviews: {e}")
@@ -70,7 +73,6 @@ def update_product(id, insight):
             {"$set": {"insight": insight}},      
             return_document=True    
         )
-        print(data)
     except Exception as e:
         print(f"Error updating document in Products collection: {e}")
 

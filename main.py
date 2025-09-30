@@ -9,8 +9,8 @@ if __name__ == "__main__":
     # close_driver()
 
 
-    # load_mongo_data()
-    generate_insights()
+    load_mongo_data()
+    # generate_insights()
 
-    # close_mongo_client()
+    close_mongo_client()
     
