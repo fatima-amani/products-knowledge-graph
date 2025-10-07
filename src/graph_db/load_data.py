@@ -13,8 +13,8 @@ def delete_data():
 
 def add_product_node():
     try:
-        csv_url = "https://raw.githubusercontent.com/fatima-amani/product-data/main/products.csv"
-        df = load_and_clean_products(csv_url)
+        csv_path = "data/products.csv"
+        df = load_and_clean_products(csv_path)
 
         def insert_products(tx, df):
             for _, row in df.iterrows():
@@ -57,8 +57,8 @@ def add_category():
 
 
 def load_graph_data():
-    # delete_data()
-    # add_product_node()
+    delete_data()
+    add_product_node()
     add_brand_node()
     add_subcategory()
     add_category()
